@@ -150,6 +150,12 @@ export function StageScreen() {
             <div className={'stage-silver-logo' + (phase === 'idle' ? ' stage-logo-idle' : '')}
                 role="img" aria-label="POLKESMA Silver Run 2026"
                 style={{ maskImage: 'url(' + branding + 'silverrun-mask.png)' }}/>
+            <time className={'stage-date' + (phase === 'idle' || !phase ? '' : ' stage-date-below-logo')}
+                dateTime={stage?.event_date ?? '2026-12-05'}>
+                {stage?.event_date?.split('-').reverse().join('.') ?? '05.12.2026'}
+            </time>
+            {phase === 'idle' && <p className="stage-idle-venue">KAMPUS UTAMA - POLTEKKES KEMENKES MALANG</p>}
+            <div className="stage-layout">
             <div className="stage-content">
             {!stage && <div className="stage-idle"><h1>LUCKY DRAW</h1><p>{failure || 'Memuat layar panggung…'}</p></div>}
             {(phase === 'countdown' || phase === 'spinning' || (phase === 'batch' && !stage?.batch?.all_revealed)) &&
@@ -198,15 +204,16 @@ export function StageScreen() {
                 {(phase === 'spinning' || phase === 'winner') && stage.numbers.length > 0 && <WinnerGrid
                     numbers={stage.numbers} spinning={phase === 'spinning'} settings={options!} reduced={reduced}
                     spinAt={spinAt} revealAt={revealAt} stopped={!!stage.stopped} sessionKey={session + '-' + page} tick={tick}/>}
-                {phase === 'winner' && <div className="winner-caption"><strong>CONGRATULATIONS!</strong><span>Selamat kepada pemenang</span></div>}
+                {phase === 'winner' && <div className="winner-caption"><strong>CONGRATULATIONS!</strong><span>Selamat kepada pemenang{stage.page_count > 1 && ' · Hasil ' + (page + 1) + ' / ' + stage.page_count}</span></div>}
             </div>}
             </div>
-            <footer className="stage-footer"><FittedText className="footer-label">{stage?.prize?.sponsor ? 'Dipersembahkan oleh ' + stage.prize.sponsor : 'POLKESMA SILVER RUN'}</FittedText>
+            <footer className="stage-footer">
                 <div className="stage-sponsor-panel">
-                    <img className="stage-sponsors" src={branding + 'sponsor.webp'} alt="Sponsor Polkesma Silver Run"/>
+                    <p className="stage-sponsor-title">THANK YOU TO OUR SPONSORS :</p>
+                    <img className="stage-sponsors" src={branding + 'sponsors-footer.svg'} alt="Logo sponsor Polkesma Silver Run"/>
                 </div>
-                {!!stage && stage.page_count > 1 && phase === 'winner' && <span className="stage-page-count">HASIL {page + 1} / {stage.page_count}</span>}
-                <span>{stage?.event_date?.split('-').reverse().join('.') ?? '05.12.2026'}</span></footer>
+            </footer>
+            </div>
         </>}
         {!pair && !preview && <FloatingStageControls>
             <button className="stage-button" onClick={toggleSound} aria-label={sound ? 'Bisukan audio panggung' : 'Aktifkan audio panggung'} title={sound ? 'Bisukan audio' : 'Aktifkan audio'}>{sound ? <Volume2 size={20}/> : <VolumeX size={20}/>}</button>

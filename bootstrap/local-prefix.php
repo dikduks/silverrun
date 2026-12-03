@@ -22,7 +22,7 @@ if (preg_match('#^/(build/assets|assets)/#', $relative)) {
     $types = [
         'css' => 'text/css', 'js' => 'text/javascript', 'woff' => 'font/woff',
         'woff2' => 'font/woff2', 'png' => 'image/png', 'webp' => 'image/webp',
-        'jpg' => 'image/jpeg', 'ico' => 'image/x-icon',
+        'jpg' => 'image/jpeg', 'ico' => 'image/x-icon', 'svg' => 'image/svg+xml',
     ];
     $type = $file ? ($types[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? null) : null;
     if (!$type || !str_starts_with($file, $public.DIRECTORY_SEPARATOR) || !is_file($file)) {
