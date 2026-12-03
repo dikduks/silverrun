@@ -1,0 +1,9 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule (^|/)\. - [F,END]
+RewriteRule ^(?:app|bootstrap|config|database|node_modules|resources|routes|storage|tests|vendor|public)(?:/|$) - [F,END,NC]
+RewriteRule ^((?:build|assets)/[^?]+\.(?:js|css|woff2?|webp|png|jpg|ico))$ public/$1 [END,NC]
+RewriteRule ^(?:index\.php)?$ - [L]
+RewriteRule ^(?:api(?:/|$)|stage/?$|up/?$) index.php [END]
+RewriteRule ^ - [F,END]

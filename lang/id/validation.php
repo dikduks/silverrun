@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'array' => ':Attribute harus berupa daftar yang valid.',
+    'boolean' => ':Attribute harus berupa pilihan ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'distinct' => ':Attribute berisi nilai duplikat.',
+    'email' => ':Attribute harus berupa alamat email yang valid.',
+    'extensions' => 'Ekstensi :attribute harus salah satu dari :values.',
+    'file' => ':Attribute harus berupa file.',
+    'in' => 'Pilihan :attribute tidak valid.',
+    'integer' => ':Attribute harus berupa bilangan bulat.',
+    'max' => [
+        'array' => ':Attribute maksimal :max entri.',
+        'file' => ':Attribute maksimal :max KB.',
+        'numeric' => ':Attribute maksimal :max.',
+        'string' => ':Attribute maksimal :max karakter.',
+    ],
+    'mimes' => 'Jenis :attribute harus salah satu dari :values.',
+    'min' => [
+        'array' => ':Attribute harus berisi minimal :min entri.',
+        'file' => ':Attribute minimal :min KB.',
+        'numeric' => ':Attribute minimal :min.',
+        'string' => ':Attribute minimal :min karakter.',
+    ],
+    'numeric' => ':Attribute harus berupa angka.',
+    'prohibited' => ':Attribute tidak diizinkan.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':Attribute wajib diisi.',
+    'string' => ':Attribute harus berupa teks.',
+    'unique' => ':Attribute sudah digunakan.',
+    'uploaded' => 'Unggah :attribute gagal.',
+    'uuid' => 'Format :attribute tidak valid.',
+    'attributes' => [
+        'ticket_number' => 'nomor undian', 'winner_count' => 'jumlah pemenang', 'prize_id' => 'hadiah',
+        'name' => 'nama', 'reason' => 'alasan', 'password' => 'kata sandi', 'result_ids' => 'hasil undian',
+        'is_active' => 'status aktif', 'idempotency_key' => 'kunci permintaan', 'digit_count' => 'lebar nomor', 'current_password' => 'kata sandi saat ini',
+        'quantity' => 'jumlah unit', 'prize_type_id' => 'kategori hadiah',
+    ],
+];
