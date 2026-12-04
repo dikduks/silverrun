@@ -17,6 +17,7 @@ Route::prefix('api')->group(function () {
     Route::post('/stage/pair', [AccessController::class, 'pair'])->middleware('throttle:8,1');
     Route::post('/stage/channel', [AccessController::class, 'channel'])->middleware('throttle:60,1');
     Route::get('/stage/state', [DrawController::class, 'stageState']);
+    Route::post('/stage/award/idle', [AwardController::class, 'returnToIdle']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AccessController::class, 'logout']);

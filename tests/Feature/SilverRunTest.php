@@ -57,20 +57,22 @@ class SilverRunTest extends TestCase
     {
         $this->tickets(10);
         $input = ['title' => 'Juara Putra', 'entries' => [
-            ['label' => 'Juara 1', 'bib' => '0001'], ['label' => 'Juara 2', 'bib' => '0042'],
+            ['label' => 'Juara 1', 'name' => 'Andi Pratama', 'bib' => '0001'], ['label' => 'Juara 2', 'name' => 'Budi Santoso', 'bib' => '0042'],
             ['label' => 'Juara 3', 'bib' => '9999'],
         ]];
         $id = $this->postJson('/api/awards', $input)->assertCreated()->json('id');
         $this->postJson('/api/awards', array_replace($input, ['entries' => [['label' => 'Juara 1', 'bib' => '1.5']]]))->assertUnprocessable();
         $this->postJson('/api/awards/'.$id.'/present')->assertOk()->assertJsonPath('phase', 'award')
-            ->assertJsonPath('award.entries.0.bib', '0001')->assertJsonPath('award.entries.2.bib', '9999');
+            ->assertJsonPath('award.entries.0.bib', '0001')->assertJsonPath('award.entries.0.name', 'Andi Pratama')
+            ->assertJsonPath('award.entries.2.bib', '9999');
         $this->getJson('/api/stage/state')->assertJsonPath('award.title', 'Juara Putra');
         $this->patchJson('/api/awards/'.$id, array_replace($input, ['title' => 'Putra Tercepat']))->assertOk();
         $this->getJson('/api/stage/state')->assertJsonPath('award.title', 'Juara Putra');
         $this->getJson('/api/dashboard')->assertJsonPath('eligible', 10);
         $this->assertDatabaseCount('draw_results', 0);
         $this->postJson('/api/awards/'.$id.'/present', ['page_index' => 1])->assertUnprocessable();
-        $this->postJson('/api/stage/reset')->assertOk()->assertJsonPath('phase', 'idle');
+        $this->postJson('/api/stage/award/idle')->assertOk()->assertJsonPath('phase', 'idle');
+        $this->postJson('/api/stage/award/idle')->assertConflict();
         $this->postJson('/api/draw/start', ['prize_id' => $this->prize, 'winner_count' => 1, 'idempotency_key' => (string) Str::uuid()])->assertCreated();
         $this->postJson('/api/awards/'.$id.'/present')->assertConflict();
         $this->patchJson('/api/awards/'.$id, $input)->assertConflict();

@@ -171,9 +171,10 @@ export function StageScreen() {
             {phase === 'award' && stage?.award && <section className="stage-history stage-award" aria-labelledby="stage-award-title">
                 <p className="stage-kicker">Awarding</p>
                 <div id="stage-award-title"><FittedText as="h1" className="result-title">{stage.award.title}</FittedText></div>
-                <ResultCards award entries={stage.award.entries.map(entry => ({ number: entry.bib, label: entry.label }))}/>
+                <ResultCards award entries={stage.award.entries.map(entry => ({ number: entry.bib, label: entry.label, name: entry.name }))}/>
                 <p className="stage-history-meta">CONGRATULATIONS!{stage.page_count > 1 && ' · Halaman ' + (page + 1) + ' / ' + stage.page_count}</p>
             </section>}
+            {phase === 'award' && failure && <p className="stage-action-error" role="alert">{failure}</p>}
             {phase === 'batch' && stage?.batch && <section className="stage-batch" aria-label="Undian beberapa hadiah">
                 <p className="stage-kicker">UNDIAN DOORPRIZE</p>
                 <div className="batch-stage-grid" style={{ '--batch-columns': Math.min(4, stage.batch.items.length) } as CSSProperties}>
@@ -210,12 +211,17 @@ export function StageScreen() {
             <footer className="stage-footer">
                 <div className="stage-sponsor-panel">
                     <p className="stage-sponsor-title">THANK YOU TO OUR SPONSORS :</p>
-                    <img className="stage-sponsors" src={branding + 'sponsors-footer.svg'} alt="Logo sponsor Polkesma Silver Run"/>
+                    <img className="stage-sponsors" src={branding + 'sponsors-footer.svg?v=2'} alt="Logo sponsor Polkesma Silver Run"/>
                 </div>
             </footer>
             </div>
         </>}
         {!pair && !preview && <FloatingStageControls>
+            {phase === 'award' && <button className="stage-button stage-idle-button" disabled={busy} onClick={async () => {
+                setBusy(true); setFailure('');
+                try { await api('stage/award/idle', 'POST'); await request(); }
+                catch (error) { setFailure(message(error)); } finally { setBusy(false); }
+            }} aria-label="Kembali ke sesi idle" title="Kembali ke sesi idle">Idle</button>}
             <button className="stage-button" onClick={toggleSound} aria-label={sound ? 'Bisukan audio panggung' : 'Aktifkan audio panggung'} title={sound ? 'Bisukan audio' : 'Aktifkan audio'}>{sound ? <Volume2 size={20}/> : <VolumeX size={20}/>}</button>
             <button className="stage-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Keluar layar penuh' : 'Layar penuh'} title="Layar penuh">{fullscreen ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
         </FloatingStageControls>}
@@ -274,15 +280,15 @@ function FloatingStageControls({ children }: { children: ReactNode }) {
     </div>;
 }
 
-function ResultCards({ entries, award = false }: { entries: { number: string; label: string }[]; award?: boolean }) {
-    const columns = Math.min(resultColumns(entries.length), entries.some(entry => entry.number.length > 16 || entry.label.length > 50) ? 2 : 3);
+function ResultCards({ entries, award = false }: { entries: { number: string; label: string; name?: string | null }[]; award?: boolean }) {
+    const columns = Math.min(resultColumns(entries.length), entries.some(entry => entry.number.length > 16 || entry.label.length > 50 || (entry.name?.length ?? 0) > 30) ? 2 : 3);
     const rows = Math.ceil(entries.length / columns);
     const style = { '--columns': columns, '--rows': rows } as CSSProperties;
     return <ol className={'result-cards' + (entries.length === 1 ? ' single' : '') + (award ? ' award-cards' : '')} style={style}>
         {entries.map((entry, index) => <li key={index} style={{ gridColumn: centeredColumn(index, entries.length, columns) }}>
             <FittedText className="result-label">{entry.label}</FittedText>
             <FittedText as="strong" className="result-number">{entry.number}</FittedText>
-            {award && <span className="award-bib-label">BIB</span>}
+            {award && <><FittedText className="award-name">{entry.name || ' '}</FittedText><span className="award-bib-label">BIB</span></>}
         </li>)}
     </ol>;
 }

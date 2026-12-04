@@ -4,7 +4,7 @@ import { api, message } from './api';
 import { Empty, ErrorNotice, Field, Modal, Title } from './ui';
 import type { StageSnapshot } from './types';
 
-interface Award { id: number; title: string; entries: { label: string; bib: string }[] }
+interface Award { id: number; title: string; entries: { label: string; bib: string; name?: string | null }[] }
 
 export function Awards({ active, revision, changed }: { active: boolean; revision: number; changed: () => void }) {
     const [awards, setAwards] = useState<Award[]>([]);
@@ -30,8 +30,8 @@ export function Awards({ active, revision, changed }: { active: boolean; revisio
     }
     const showing = stage?.phase === 'award' ? stage.award : undefined;
     return <>
-        <Title title="Awarding" detail="Masukkan penghargaan dan nomor BIB penerima untuk ditayangkan di panggung."
-            action={<button className="button primary" disabled={active || busy} onClick={() => { setError(''); setEditor({ title: '', entries: [{ label: '', bib: '' }] }); }}><Plus size={17}/>Tambah awarding</button>}/>
+        <Title title="Awarding" detail="Masukkan penghargaan, nama, dan nomor BIB penerima untuk ditayangkan di panggung."
+            action={<button className="button primary" disabled={active || busy} onClick={() => { setError(''); setEditor({ title: '', entries: [{ label: '', name: '', bib: '' }] }); }}><Plus size={17}/>Tambah awarding</button>}/>
         {!editor && <ErrorNotice text={error}/>}
         {active && <p className="notice">Selesaikan sesi undian aktif sebelum mengubah atau menayangkan awarding.</p>}
         {showing && stage && <section className="card project-history"><div className="actions">
@@ -40,13 +40,13 @@ export function Awards({ active, revision, changed }: { active: boolean; revisio
                 <button className="button subtle" disabled={active || busy || stage.page_index === 0} onClick={() => present(showing.id, stage.page_index - 1)}>Halaman sebelumnya</button>
                 <button className="button subtle" disabled={active || busy || stage.page_index + 1 === stage.page_count} onClick={() => present(showing.id, stage.page_index + 1)}>Halaman berikutnya</button>
             </>}
-            <button className="button subtle" disabled={active || busy} onClick={() => present()}>Akhiri tayangan</button>
+            <button className="button primary" disabled={active || busy} onClick={() => present()}>Kembali ke sesi idle</button>
         </div></section>}
         <section className="card table-card">
             {awards.length ? <div className="table-scroll"><table><thead><tr><th>Jenis awarding</th><th>Penerima</th><th>Tindakan</th></tr></thead>
                 <tbody>{awards.map(award => <tr key={award.id}>
                     <td><strong>{award.title}</strong></td>
-                    <td>{award.entries.map((entry, index) => <p key={index}>{entry.label} · BIB <strong className="ticket">{entry.bib}</strong></p>)}</td>
+                    <td>{award.entries.map((entry, index) => <p key={index}>{entry.label}{entry.name && ' · ' + entry.name} · BIB <strong className="ticket">{entry.bib}</strong></p>)}</td>
                     <td><div className="actions">
                         <button className="button primary" disabled={active || busy} onClick={() => present(award.id)}><Monitor size={16}/>Tampilkan ke panggung</button>
                         <button className="button subtle" disabled={active || busy} onClick={() => { setError(''); setEditor({ ...award, entries: award.entries.map(entry => ({ ...entry })) }); }}><Pencil size={16}/>Edit</button>
@@ -66,13 +66,15 @@ export function Awards({ active, revision, changed }: { active: boolean; revisio
                 {editor.entries.map((entry, index) => <div className="award-entry-form" key={index}>
                     <Field label="Penghargaan / peringkat"><input required maxLength={100} placeholder="Contoh: Juara 1" value={entry.label}
                         onChange={event => setEditor({ ...editor, entries: editor.entries.map((row, i) => i === index ? { ...row, label: event.target.value } : row) })}/></Field>
+                    <Field label="Nama penerima"><input maxLength={120} placeholder="Contoh: Andi Pratama" value={entry.name ?? ''}
+                        onChange={event => setEditor({ ...editor, entries: editor.entries.map((row, i) => i === index ? { ...row, name: event.target.value } : row) })}/></Field>
                     <Field label="Nomor BIB"><input required inputMode="numeric" pattern="[0-9]{1,32}" maxLength={32} placeholder="Contoh: 0042" value={entry.bib}
                         onChange={event => setEditor({ ...editor, entries: editor.entries.map((row, i) => i === index ? { ...row, bib: event.target.value } : row) })}/></Field>
                     <button type="button" className="button icon danger" aria-label={'Hapus penerima ' + (index + 1)} disabled={editor.entries.length === 1 || busy}
                         onClick={() => setEditor({ ...editor, entries: editor.entries.filter((_, i) => i !== index) })}><Trash2 size={16}/></button>
                 </div>)}
                 <div className="actions"><button type="button" className="button subtle" disabled={editor.entries.length >= 100 || busy}
-                    onClick={() => setEditor({ ...editor, entries: [...editor.entries, { label: '', bib: '' }] })}><Plus size={16}/>Tambah penerima</button>
+                    onClick={() => setEditor({ ...editor, entries: [...editor.entries, { label: '', name: '', bib: '' }] })}><Plus size={16}/>Tambah penerima</button>
                     <button className="button primary" disabled={busy}>Simpan awarding</button></div>
             </form>
         </Modal>}

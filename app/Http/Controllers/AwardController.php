@@ -30,9 +30,10 @@ class AwardController extends Controller
         $input = $request->validate([
             'title' => 'required|string|max:180',
             'entries' => 'required|array|min:1|max:100',
-            'entries.*' => 'required|array:label,bib',
+            'entries.*' => 'required|array:label,bib,name',
             'entries.*.label' => 'required|string|max:100',
             'entries.*.bib' => ['required', 'string', 'regex:/^[0-9]{1,32}$/D', 'distinct'],
+            'entries.*.name' => 'nullable|string|max:120',
         ]);
 
         return $this->data->locked($event, function () use ($event, $input, $id) {
@@ -68,6 +69,22 @@ class AwardController extends Controller
                 'page_index' => $index, 'award_snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),
             ]);
             $this->data->audit($event, 'award.present', 'award', $id, null, ['page_index' => $index]);
+        });
+
+        return $this->draw->stagePayload($event);
+    }
+
+    public function returnToIdle(Request $request, AccessController $access): array
+    {
+        $event = $access->stageEvent($request);
+        $this->data->locked($event, function () use ($event) {
+            $stage = $this->draw->stage($event);
+            abort_unless($stage->phase === 'award', 409, 'Tidak ada awarding yang sedang tayang.');
+            $this->data->changeStage($event, 'StageReset', [
+                'session_id' => null, 'selected_prize_id' => null, 'batch_draw_id' => null,
+                'phase' => 'idle', 'page_index' => 0,
+            ]);
+            $this->data->audit($event, 'award.return_to_idle', 'stage_state', $stage->id);
         });
 
         return $this->draw->stagePayload($event);

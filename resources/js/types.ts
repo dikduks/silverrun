@@ -50,7 +50,7 @@ export interface StageSnapshot {
     server_time: string; spin_at?: string; reveal_at?: string; stopped?: boolean; settings: Settings | null;
     numbers: string[]; prize: PublicPrize | null;
     history?: { category: string; total: number; entries: { ticket: string; prize: string }[] };
-    award?: { id: number; title: string; entries: { label: string; bib: string }[] };
+    award?: { id: number; title: string; entries: { label: string; bib: string; name?: string | null }[] };
     batch?: BatchDraw;
 }
 export interface Page<T> { data: T[]; current_page: number; last_page: number; total: number }

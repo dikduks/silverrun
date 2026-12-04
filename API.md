@@ -38,7 +38,7 @@ Preview mengembalikan hitungan, sampel, daftar error, dan token saat data dapat 
 
 ## Pengundian
 
-Awarding dikelola melalui `GET/POST /awards`, `PATCH /awards/{id}`, dan `POST /awards/{id}/present`. Payload simpan berisi `title` dan `entries` (1–100 penerima), masing-masing dengan `label` dan `bib` berupa string digit 1–32 karakter. BIB unik dalam satu awarding dan disimpan tanpa normalisasi. Endpoint present menerima `page_index` opsional mulai dari 0, enam penerima per halaman. Stage mengembalikan fase `award` dengan snapshot `award`. Admin dan operator dapat mengelola awarding ketika sesi undian selesai.
+Awarding dikelola melalui `GET/POST /awards`, `PATCH /awards/{id}`, dan `POST /awards/{id}/present`. Payload simpan berisi `title` dan `entries` (1–100 penerima), masing-masing dengan `label`, `name` opsional (maksimal 120 karakter), dan `bib` berupa string digit 1–32 karakter. BIB unik dalam satu awarding dan disimpan tanpa normalisasi. Endpoint present menerima `page_index` opsional mulai dari 0, enam penerima per halaman. Stage mengembalikan fase `award` dengan snapshot `award`. `POST /stage/award/idle` mengembalikan layar dari awarding ke idle dan dapat dipakai operator atau perangkat panggung yang sudah dipasangkan. Admin dan operator dapat mengelola awarding ketika sesi undian selesai.
 
 `POST /draw/start` menerima `prize_id`, `winner_count` (integer positif), `idempotency_key` (UUID), dan pengaturan sesi opsional.
 

@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 :root {
     font-family: 'Inter Variable', 'Segoe UI', sans-serif;
     color: #13333b;
@@ -14,8 +12,12 @@
     --radius: 15px;
 }
 * { box-sizing: border-box; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-width: 320px; font-size: 1rem; }
-button, input, select, textarea { font: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: transparent; }
+img, svg { display: block; }
+img { max-width: 100%; }
 a { text-decoration: none; color: inherit; }
 button:not(:disabled), summary, select:not(:disabled) { cursor: pointer; }
 button:disabled, fieldset:disabled { cursor: default; }
@@ -189,7 +191,7 @@ td .actions { min-width: 12rem; }
 .project-history select { width: min(100%, 26rem); }
 .project-history .muted { margin-top: .6rem; }
 .project-history-live { border-top: 1px solid #e4ecec; margin-top: .75rem; padding-top: .75rem; }
-.award-entry-form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: .6rem; }
+.award-entry-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: .6rem; }
 dialog { width: min(calc(100% - 1.5rem), 620px); max-height: 90dvh; padding: 0; border-radius: 15px; border: 1px solid #cfe0df; background: #fff; box-shadow: 0 18px 55px #03222c44; margin: auto; color: var(--ink); }
 dialog::backdrop { background: #021b25a8; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: .7rem; border-bottom: 1px solid var(--line); padding: .65rem 1rem; }
@@ -280,7 +282,8 @@ dialog::backdrop { background: #021b25a8; }
 .stage-history .result-cards { width: 100%; height: 100%; min-height: 0; display: grid; grid-template-columns: repeat(calc(var(--columns) * 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 1.2vh 1vw; list-style: none; margin: 0; padding: 0; justify-self: center; }
 .stage-history .result-cards.single { width: min(100%, 110vh); }
 .stage-history .result-cards li { display: grid; grid-template-rows: minmax(0, 30fr) minmax(0, 70fr); align-content: stretch; gap: .6vh; min-width: 0; min-height: 0; padding: 1.1vh 1vw; border: 1px solid #70c3bb91; border-radius: min(1vw, 1.55vh); background: #062e3de5; }
-.stage-history .award-cards li { grid-template-rows: minmax(0, 30fr) minmax(0, 61fr) minmax(0, 9fr); }
+.stage-history .award-cards li { grid-template-rows: minmax(0, 22fr) minmax(0, 48fr) minmax(0, 22fr) minmax(0, 8fr); }
+.stage-history .award-name { color: #fff; font: 800 min(3.2vh, 2.8vw)/1.15 "Inter Variable", sans-serif; }
 .result-label { color: #d5f6ef; font: 700 min(3.6vh, 3vw)/1.15 "Inter Variable", sans-serif; }
 .result-number { color: var(--accent); font: 900 min(11vh, 10vw)/1.1 "Inter Variable", sans-serif; font-variant-numeric: tabular-nums; }
 .result-number > strong { white-space: nowrap; overflow-wrap: normal; }
@@ -310,7 +313,11 @@ dialog::backdrop { background: #021b25a8; }
 .stage-buttons .stage-grip:active { cursor: grabbing; }
 .stage-button { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; background: #042a408c; border: 1px solid #bbf6ee4f; border-radius: 8px; }
 .stage-button:hover { background: #164f61; }
+.stage-idle-button { width: auto; min-width: 3.6rem; padding: 0 .7rem; color: #fff; font-weight: 800; cursor: pointer; }
+.stage-idle-button:disabled { opacity: .6; cursor: wait; }
+.stage-action-error { position: absolute; z-index: 6; top: 24%; left: 50%; transform: translateX(-50%); max-width: 80%; padding: .5rem .8rem; border-radius: 8px; color: #fff; background: #8c2239; text-align: center; }
 .stage.is-fullscreen .stage-buttons:not(:hover):not(:focus-within) { opacity: 0; }
+.stage.is-fullscreen .stage-buttons:has(.stage-idle-button) { opacity: 1; }
 .stage-pair { display: grid; gap: .55rem; text-align: center; justify-items: center; width: min(100%, 31rem); background: #062e3bd4; border: 1px solid #52d2cd4d; border-radius: 15px; padding: clamp(.8rem, 3vh, 2rem); }
 .stage-pair img { max-width: 100%; margin-bottom: .5rem; }
 .stage-pair h1 { font-size: clamp(1.35rem, 4vh, 2rem); }
@@ -333,6 +340,8 @@ dialog::backdrop { background: #021b25a8; }
     .control-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
+    .award-entry-form { grid-template-columns: 1fr 1fr; }
+    .award-entry-form > :first-child { grid-column: 1 / -1; }
     .console { --sidebar: 233px; }
     .sidebar { transform: translateX(-101%); transition: transform .2s; }
     .sidebar.open { transform: translateX(0); }
